@@ -646,11 +646,11 @@ class TesyBoilerCard extends Base {
           <div class="actions">
             ${this._ents.boost ? `<button type="button" class="act ${boostOn ? "warm" : ""}" aria-pressed="${boostOn}" data-action="boost"
                 aria-label="${esc(s.boost)}: ${esc(boostOn ? boostText : s.boostOffHint)}" title="${esc(s.boost)}: ${esc(boostOn ? boostText : s.boostOffHint)}" ${v.available ? "" : "disabled"}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path></svg></button>` : ""}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path></svg><span class="lbl">${esc(s.boost)}</span></button>` : ""}
             ${hasSchedule(stateObj) ? `<button type="button" class="act" data-action="schedule" aria-label="${esc(s.schedule)}" title="${esc(s.schedule)}">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></button>` : ""}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span class="lbl">${esc(s.schedule)}</span></button>` : ""}
             <button type="button" class="act" data-action="stats" aria-label="${esc(s.stats)}" title="${esc(s.stats)}">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg></button>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg><span class="lbl">${esc(s.stats)}</span></button>
           </div>
 
           ${this._error ? `<div class="warn" role="alert"><span>${esc(s.failed)}: ${esc(this._error)}</span></div>` : ""}
@@ -810,7 +810,9 @@ const CARD_CSS = `
            background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-muted); }
   .power.on { background: var(--t-ok-bg); border-color: var(--t-ok-border); color: var(--t-ok-fg); }
   .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; }
-  .act { min-height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--t-surface); border: 1px solid var(--t-border); }
+  .act { min-height: 56px; border-radius: 16px; display: flex; flex-direction: column; gap: 4px; padding: 8px 4px; align-items: center; justify-content: center; background: var(--t-surface); border: 1px solid var(--t-border); }
+  .act .lbl { font-size: 12px; font-weight: 500; color: var(--t-muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .act.warm .lbl { color: inherit; }
   .act.warm { background: var(--t-warm-bg); border-color: var(--t-warm-border); color: var(--t-warm-fg); }
   .warn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--t-warm-bg); color: var(--t-warm-fg); font-size: 13px; }
   .warn span { flex: 1; }

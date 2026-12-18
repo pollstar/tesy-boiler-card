@@ -2,6 +2,10 @@
 
 All notable changes to the card. Versions match `CARD_VERSION` in `tesy-boiler-card.js` and the GitHub releases, which HACS shows when updating.
 
+## Unreleased
+
+- **Button labels.** Boost, Schedule and Statistics have a short label under the icon (in the card language), so they read without hovering. Boost's label turns warm with the button while it is on.
+
 ## 1.1.1 (2026-11-12)
 
 - **Narrow columns.** Sizes follow the card's own width instead of the browser window. The text in the dial scales with the dial, so the temperature and the status stay inside the arc. Below 340 px the card uses tighter spacing, smaller mode chips and buttons, and leaves out the Wi-Fi signal (it's in the statistics). Reported by @artin961.
