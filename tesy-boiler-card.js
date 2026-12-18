@@ -16,6 +16,21 @@ export const CARD_VERSION = "1.1.1";
 
 export const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 export const MODES = ["performance", "p1", "p2", "p3", "eco", "ec2", "ec3"];
+
+/** An icon per operation mode (24 px grid, stroke icons like the action buttons). */
+const modeIcon = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PROGRAM_ICON = modeIcon('<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2.2l1.4 1"/>');
+const LEAF = '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>';
+const MODE_ICONS = {
+  performance: modeIcon('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
+  p1: PROGRAM_ICON, p2: PROGRAM_ICON, p3: PROGRAM_ICON,
+  eco: modeIcon('<path d="M19 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>' + LEAF),
+  ec2: modeIcon(LEAF),
+  ec3: modeIcon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+};
+
+/** A mode label for its button: the leaf and moon icons already say "Eco". */
+export const modeLabel = (label) => String(label ?? "").replace(/^Eco\s+/, "");
 export const OFF_TEMP = 14; // a program hour at 14 °C = heating off
 export const MIN_TEMP = 15;
 export const MAX_TEMP = 75;
@@ -640,7 +655,7 @@ class TesyBoilerCard extends Base {
 
           <div class="modes" role="group">
             ${MODES.filter((m) => (stateObj.attributes.operation_list || MODES).includes(m)).map((m) => `
-              <button type="button" class="chip ${v.mode === m ? "on" : ""}" aria-pressed="${v.mode === m}" data-action="mode" data-mode="${m}" ${v.available ? "" : "disabled"}>${esc(s.modes[m])}</button>`).join("")}
+              <button type="button" class="chip ${v.mode === m ? "on" : ""}" aria-pressed="${v.mode === m}" data-action="mode" data-mode="${m}" ${v.available ? "" : "disabled"} title="${esc(s.modes[m])}" aria-label="${esc(s.modes[m])}">${MODE_ICONS[m] || ""}<span class="lbl">${esc(modeLabel(s.modes[m]))}</span></button>`).join("")}
           </div>
 
           <div class="actions">
@@ -802,7 +817,17 @@ const CARD_CSS = `
   .pill.warm { background: var(--t-warm-bg); color: var(--t-warm-fg); }
   .pill.snow { background: var(--t-off-bg); color: var(--t-off-fg); }
   .pill.neutral { background: var(--t-surface-2); color: var(--t-muted); }
-  .modes { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* modes: one segmented panel - Manual P1 P2 P3 / three Eco modes; one row of seven when the card is wide */
+  .modes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 20px; background: var(--t-surface); border: 1px solid var(--t-border); }
+  .modes .chip { grid-column: span 4; min-width: 0; min-height: 60px; border-radius: 14px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .modes .chip:nth-child(-n+4) { grid-column: span 3; }
+  .modes .chip:not(.on) { background: transparent; border-color: transparent; }
+  .modes .chip:not(.on) .lbl { color: var(--t-muted); }
+  .modes .chip .lbl { font-size: 11px; font-weight: 500; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @container tesy (min-width: 430px) {
+    .modes { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .modes .chip, .modes .chip:nth-child(-n+4) { grid-column: span 1; }
+  }
   .chip { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 500; background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-text); }
   .chip.on { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-on-accent); }
   .dialwrap { position: relative; display: flex; justify-content: center; }

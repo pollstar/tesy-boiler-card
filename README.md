@@ -42,7 +42,7 @@ Related entities (Boost switch, energy and diagnostic sensors, clock sensor, tim
 ## Features
 
 - **Dial** with the current water temperature and the active target. In manual mode a handle on the dial sets the setpoint (15–75 °C); other modes show the target they work to.
-- **Power** button at the top right of the dial; **modes** Manual, P1–P3, Eco Smart/Comfort/Night; **Boost**, **schedule** and **statistics** as icon buttons.
+- **Power** button at the top right of the dial; **modes** Manual, P1–P3, Eco Smart/Comfort/Night as one panel of icon buttons (one row on wide cards, 4 + 3 on narrow ones); **Boost**, **schedule** and **statistics** as icon buttons.
 - Heating status (heating / target reached / heating off / off) with a subtle animation while the element heats.
 - The clock line under the buttons shows the heater's own time; a warning appears when its time zone or clock is off.
 - Follows the Home Assistant light/dark theme and UI language: English, Ukrainian and Russian; any other language gets English (numbers keep the UI language format).
