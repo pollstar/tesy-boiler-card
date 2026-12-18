@@ -2,6 +2,10 @@
 
 All notable changes to the card. Versions match `CARD_VERSION` in `tesy-boiler-card.js` and the GitHub releases, which HACS shows when updating.
 
+## Unreleased
+
+- **Ready time.** While the heater heats, the bottom of the dial shows when the water will be ready: *Ready in 35 min · 16:25* (*1 h 05 min* past an hour). It comes from the Tesy integration's *Ready In* and *Ready At* sensors and is hidden when they are missing. Translated to Ukrainian and Russian.
+
 ## 1.1.1 (2026-11-12)
 
 - **Narrow columns.** Sizes follow the card's own width instead of the browser window. The text in the dial scales with the dial, so the temperature and the status stay inside the arc. Below 340 px the card uses tighter spacing, smaller mode chips and buttons, and leaves out the Wi-Fi signal (it's in the statistics). Reported by @artin961.

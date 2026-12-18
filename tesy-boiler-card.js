@@ -68,7 +68,7 @@ const STRINGS = {
     errors: "Ошибки", none: "Нет", wifi: "Wi-Fi", weak: "слабый", uptime: "Модуль работает",
     firmware: "Прошивка", clockRow: "Часы", ok: "в порядке", codes: "Коды ошибок",
     e01: "обрыв нижнего датчика", e02: "КЗ нижнего датчика", e03: "обрыв верхнего датчика", e04: "КЗ верхнего датчика",
-    h: "ч", min: "мин", kwh: "кВт·ч", noEntity: "Сущность не найдена",
+    h: "ч", min: "мин", kwh: "кВт·ч", readyIn: "Готово через {t}", noEntity: "Сущность не найдена",
     unsupported: "Эта карточка пока поддерживает только проверенные модели (ModEco 2 и BelliSlimo). Для этого бойлера используйте стандартную карточку термостата.",
     failed: "Бойлер не принял команду",
     showersN: { one: "{n} душ", few: "{n} душа", many: "{n} душей", other: "{n} душа" },
@@ -101,7 +101,7 @@ const STRINGS = {
     errors: "Помилки", none: "Немає", wifi: "Wi-Fi", weak: "слабкий", uptime: "Модуль працює",
     firmware: "Прошивка", clockRow: "Годинник", ok: "в порядку", codes: "Коди помилок",
     e01: "обрив нижнього датчика", e02: "КЗ нижнього датчика", e03: "обрив верхнього датчика", e04: "КЗ верхнього датчика",
-    h: "год", min: "хв", kwh: "кВт·год", noEntity: "Сутність не знайдено",
+    h: "год", min: "хв", kwh: "кВт·год", readyIn: "Готово через {t}", noEntity: "Сутність не знайдено",
     unsupported: "Ця картка поки підтримує лише перевірені моделі (ModEco 2 і BelliSlimo). Для цього бойлера використовуйте стандартну картку термостата.",
     failed: "Бойлер не прийняв команду",
     showersN: { one: "{n} душ", few: "{n} душі", many: "{n} душів", other: "{n} душу" },
@@ -134,7 +134,7 @@ const STRINGS = {
     errors: "Errors", none: "None", wifi: "Wi-Fi", weak: "weak", uptime: "Module uptime",
     firmware: "Firmware", clockRow: "Clock", ok: "OK", codes: "Error codes",
     e01: "lower sensor open", e02: "lower sensor short", e03: "upper sensor open", e04: "upper sensor short",
-    h: "h", min: "min", kwh: "kWh", noEntity: "Entity not found",
+    h: "h", min: "min", kwh: "kWh", readyIn: "Ready in {t}", noEntity: "Entity not found",
     unsupported: "This card supports verified models only (ModEco 2 and BelliSlimo so far). Use the standard thermostat card for this heater.",
     failed: "The heater did not accept the command",
     showersN: { one: "{n} shower", other: "{n} showers" },
@@ -256,6 +256,7 @@ export function deviceEntities(hass, entityId) {
     energy_consumed_resettable: "sensor", error_status: "sensor",
     wifi_signal: "sensor", uptime: "sensor",
     target_showers: "number", hot_water: "sensor", active_target: "sensor",
+    ready_in: "sensor", ready_at: "sensor",
   };
   for (const e of Object.values(hass.entities)) {
     if (e.device_id !== entry.device_id) continue;
@@ -438,6 +439,24 @@ function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * "Ready in 1 h 05 min · 16:25" from the integration's Ready In (minutes) and
+ * Ready At (timestamp) sensors, or "" when there is nothing to wait for. The
+ * clock part is left out if Ready At is missing or not a date.
+ */
+export function readyText(minutes, readyAt, lang = "en", locale = "en") {
+  const m = Math.round(Number(minutes));
+  if (minutes === null || minutes === undefined || minutes === "" || !Number.isFinite(m) || m <= 0) return "";
+  const s = STRINGS[lang] || STRINGS.en;
+  const left = m >= 60 ? `${Math.floor(m / 60)} ${s.h} ${String(m % 60).padStart(2, "0")} ${s.min}` : `${m} ${s.min}`;
+  const at = readyAt ? new Date(readyAt) : null;
+  let clock = "";
+  if (at && !Number.isNaN(at.getTime())) {
+    try { clock = at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }); } catch (e) { /* bad locale */ }
+  }
+  return fmt(s.readyIn, { t: left }) + (clock ? ` · ${clock}` : "");
+}
+
 /** "3 showers" with the plural form of the card language. */
 export function formatShowers(n, lang) {
   const forms = STRINGS[lang]?.showersN || STRINGS.en.showersN;
@@ -596,6 +615,10 @@ class TesyBoilerCard extends Base {
     const clock = hass.states[this._ents.clock_problem];
     const clockBad = clock?.state === "on";
     const devTime = wallClock(clock?.attributes?.device_time);
+    const ready = v.power && v.heating
+      ? readyText(hass.states[this._ents.ready_in]?.state, hass.states[this._ents.ready_at]?.state, lang, numberLocale(uiLanguage(hass)))
+      : "";
+    const readyHtml = ready ? `<div class="ready num">${esc(ready)}</div>` : "";
     const clockText = devTime
       ? `${s.days[devTime.day]} ${String(devTime.hour).padStart(2, "0")}:${String(devTime.minute).padStart(2, "0")} · ${s.clock}`
       : "";
@@ -635,6 +658,7 @@ class TesyBoilerCard extends Base {
               <div class="tgt num">${esc(targetText)}</div>
               <div class="pill ${status[0]}">${v.heating ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.5-2.3-5.6-4-7.7-.6 2-1.6 3-3 3.5.4-3.4-1-6.5-4-9 0 4-4 6.5-4 12.2C4 19.2 7.6 22 12 22z">${animate ? `<animate attributeName="opacity" values="1;0.5;0.85;1" dur="1.6s" repeatCount="indefinite"></animate>` : ""}</path></svg>` : ""}<span>${esc(status[1])}</span></div>
             </div>
+            ${readyHtml}
           </div>
           </div>
 
@@ -798,6 +822,8 @@ const CARD_CSS = `
   .pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 6px 12px; border-radius: 999px; font-size: clamp(12px, 4cqi, 14px); font-weight: 500;
           max-width: 70%; text-align: center; }
   .pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .ready { position: absolute; left: 0; right: 0; top: 93%; transform: translateY(-50%); text-align: center; white-space: nowrap;
+           font-size: clamp(12px, 4.6cqi, 16px); font-weight: 600; color: var(--t-muted); pointer-events: none; }
   .pill.ok { background: var(--t-ok-bg); color: var(--t-ok-fg); }
   .pill.warm { background: var(--t-warm-bg); color: var(--t-warm-fg); }
   .pill.snow { background: var(--t-off-bg); color: var(--t-off-fg); }

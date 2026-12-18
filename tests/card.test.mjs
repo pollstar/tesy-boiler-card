@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   tempRole, angleFor, tempFromPoint, scheduleCalls, heaterView, deviceEntities, DAYS,
   pickLang, cardSupported, errorView, numberLocale, wallClock, focusKey, durationSeconds, formatCurrent,
-  CELSIUS, showerScale, hasSchedule, formatShowers, expectedView, clampBrush,
+  CELSIUS, showerScale, hasSchedule, formatShowers, expectedView, clampBrush, readyText,
 } from "../tesy-boiler-card.js";
 
 test("temperature roles", () => {
@@ -258,4 +258,17 @@ test("shower program days go to set_schedule with null for anti-freeze hours", (
   edit[1].mo[0] = 1; edit[1].mo[8] = 2; edit[1].mo[16] = 3;
   const mo = empty.slice(); mo[0] = 1; mo[8] = 2; mo[16] = 3;
   assert.deepEqual(scheduleCalls(orig, edit), [{ program: 1, days: ["mo"], temperatures: mo }]);
+});
+
+test("ready text from Ready In minutes and Ready At", () => {
+  assert.equal(readyText("35", null), "Ready in 35 min");
+  assert.equal(readyText(150, null), "Ready in 2 h 30 min");
+  assert.equal(readyText(65, null, "uk"), "Готово через 1 год 05 хв");
+  assert.equal(readyText(5, null, "ru"), "Готово через 5 мин");
+  const at = new Date(2026, 11, 18, 16, 25).toISOString();
+  assert.match(readyText(35, at, "en", "en-GB"), /^Ready in 35 min · 16:25$/);
+  // nothing to wait for, or no data
+  for (const v of [0, "0", -3, null, undefined, "", "unknown", "unavailable"]) assert.equal(readyText(v, at), "");
+  // a bad Ready At drops the clock part only
+  assert.equal(readyText(35, "unknown"), "Ready in 35 min");
 });
