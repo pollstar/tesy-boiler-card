@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   tempRole, angleFor, tempFromPoint, scheduleCalls, heaterView, deviceEntities, DAYS,
   pickLang, cardSupported, errorView, numberLocale, wallClock, focusKey, durationSeconds, formatCurrent,
-  CELSIUS, showerScale, hasSchedule, formatShowers, expectedView, clampBrush,
+  CELSIUS, showerScale, hasSchedule, formatShowers, expectedView, clampBrush, modeLabel,
 } from "../tesy-boiler-card.js";
 
 test("temperature roles", () => {
@@ -258,4 +258,12 @@ test("shower program days go to set_schedule with null for anti-freeze hours", (
   edit[1].mo[0] = 1; edit[1].mo[8] = 2; edit[1].mo[16] = 3;
   const mo = empty.slice(); mo[0] = 1; mo[8] = 2; mo[16] = 3;
   assert.deepEqual(scheduleCalls(orig, edit), [{ program: 1, days: ["mo"], temperatures: mo }]);
+});
+
+test("mode labels drop the Eco prefix, the icon carries it", () => {
+  assert.equal(modeLabel("Eco Comfort"), "Comfort");
+  assert.equal(modeLabel("Eco Night"), "Night");
+  assert.equal(modeLabel("Manual"), "Manual");
+  assert.equal(modeLabel("P2"), "P2");
+  assert.equal(modeLabel(undefined), "");
 });
