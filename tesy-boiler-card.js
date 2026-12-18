@@ -614,11 +614,11 @@ class TesyBoilerCard extends Base {
             <div class="badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="5"></rect><path d="M12 8.5v5"></path><circle cx="12" cy="16" r="1.6"></circle></svg></div>
             <div class="title"><div class="name">${esc(name)}</div>${subtitle ? `<div class="sub">${esc(subtitle)}</div>` : ""}</div>
             ${rssi !== undefined && rssi !== "unavailable" ? `<div class="rssi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0"></path><path d="M5.5 12a10 10 0 0 1 13 0"></path><path d="M9 15.5a5 5 0 0 1 6 0"></path><circle cx="12" cy="19" r="1"></circle></svg><span class="num">${esc(rssi)} dBm</span></div>` : ""}
+            <button type="button" class="power ${v.power ? "on" : ""}" aria-pressed="${v.power}" data-action="power"
+                  aria-label="${esc(s.power)}: ${esc(v.power ? s.powerOn : s.powerOff)}" title="${esc(s.power)}: ${esc(v.power ? s.powerOn : s.powerOff)}" ${v.available ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
           </div>
 
           <div class="dialwrap">
-          <button type="button" class="power ${v.power ? "on" : ""}" aria-pressed="${v.power}" data-action="power"
-                  aria-label="${esc(s.power)}: ${esc(v.power ? s.powerOn : s.powerOff)}" title="${esc(s.power)}: ${esc(v.power ? s.powerOn : s.powerOff)}" ${v.available ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
           <div class="dial">
             <svg viewBox="0 0 280 280" role="slider" tabindex="${hasHandle ? 0 : -1}" aria-label="${esc(scale.showers ? s.setpointShowers : s.setpoint)}"
                  aria-valuemin="${scale.setMin}" aria-valuemax="${scale.setMax}" aria-valuenow="${hasHandle ? setpoint : ""}"
@@ -806,7 +806,7 @@ const CARD_CSS = `
   .chip { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 500; background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-text); }
   .chip.on { background: var(--t-accent); border-color: var(--t-accent); color: var(--t-on-accent); }
   .dialwrap { position: relative; display: flex; justify-content: center; }
-  .power { position: absolute; top: 0; right: 0; z-index: 1; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  .power { margin-left: auto; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
            background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-muted); }
   .power.on { background: var(--t-ok-bg); border-color: var(--t-ok-border); color: var(--t-ok-fg); }
   .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; }

@@ -2,6 +2,10 @@
 
 All notable changes to the card. Versions match `CARD_VERSION` in `tesy-boiler-card.js` and the GitHub releases, which HACS shows when updating.
 
+## Unreleased
+
+- **Power in the header.** The power button moved from the dial's top-right corner to the right end of the header, next to the name and the Wi-Fi signal. The dial has no button overlapping its arc, and power sits where on/off usually is on Home Assistant cards.
+
 ## 1.1.1 (2026-11-12)
 
 - **Narrow columns.** Sizes follow the card's own width instead of the browser window. The text in the dial scales with the dial, so the temperature and the status stay inside the arc. Below 340 px the card uses tighter spacing, smaller mode chips and buttons, and leaves out the Wi-Fi signal (it's in the statistics). Reported by @artin961.
